@@ -20,7 +20,7 @@ a{color:inherit;text-decoration:none}.top{background:#0b3d2e;color:#fff;text-ali
 .badge{font-size:17px}.badge span{font-size:34px;display:block}
 section{padding:44px 0}h2{text-align:center;font-size:34px;color:#0b3d2e;margin:0 0 8px}.sub{text-align:center;color:#666;margin:0 5% 10px}
 .cats{grid-template-columns:repeat(4,1fr)}.cat{font-weight:800;font-size:18px;cursor:pointer;transition:.25s}.cat:hover{transform:translateY(-5px);background:#0b3d2e;color:#fff}
-.grid{grid-template-columns:repeat(4,1fr)}.card{padding:0;overflow:hidden;text-align:left;transition:.3s}.card:hover{transform:translateY(-7px);box-shadow:0 18px 36px #0002}
+.grid{grid-template-columns:repeat(3,1fr)}.card{padding:0;overflow:hidden;text-align:left;transition:.3s}.card:hover{transform:translateY(-7px);box-shadow:0 18px 36px #0002}
 .card img{width:100%;height:240px;object-fit:cover;display:block}.card div{padding:16px}.price{color:#b7791f;font-weight:800}
 .reveal{opacity:0;transform:translateY(28px);transition:.7s}.reveal.on{opacity:1;transform:none}
 .videos{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:20px 5%}.videos iframe{width:100%;height:560px;border:0;border-radius:22px;background:#000}
@@ -70,7 +70,7 @@ footer{background:#072a1f;color:#fff;text-align:center;padding:38px 5%;line-heig
 <a class="floatwa" href="https://wa.me/8801811551100" target="_blank" rel="noopener">💬 WhatsApp</a>
 <script>
 const grid=document.getElementById('grid'),sel=document.getElementById('fDesign');
-for(let i=1;i<=8;i++){const name='Cake Design '+i;
+for(let i=1;i<=6;i++){const name='Cake Design '+i;
  grid.innerHTML+=`<article class="card reveal"><img loading="lazy" src="images/cake${i}.jpg" alt="${name}"><div><h3>${name}</h3><p class="price" data-bn="দাম: WhatsApp-এ জানুন (প্লেসহোল্ডার)" data-en="Price: ask on WhatsApp (placeholder)">দাম: WhatsApp-এ জানুন (প্লেসহোল্ডার)</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/8801811551100?text=${encodeURIComponent('Hello Aiza Cake, I want to order '+name)}" data-bn="অর্ডার করুন" data-en="Order">অর্ডার করুন</a></div></article>`;
  sel.innerHTML+=`<option>${name}</option>`;}
 let lang='bn';const btn=document.getElementById('langBtn');
