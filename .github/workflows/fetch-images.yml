@@ -10,42 +10,40 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download Aiza page images into repo
+      - name: Download cake photos
         run: |
           python3 - <<'PY'
           import re, html, os, urllib.request
           os.makedirs('images', exist_ok=True)
-          UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36','Accept-Language':'en-US'}
-          def get(url):
-              req=urllib.request.Request(url, headers=UA)
-              with urllib.request.urlopen(req, timeout=30) as r:
-                  return r.read(), r.headers.get_content_type()
-          def save(name, data):
-              open('images/'+name,'wb').write(data); print(name, len(data))
-          try:
-              d,t=get('https://graph.facebook.com/aizas.cakes/picture?width=400&height=400')
-              print('logo graph', t, len(d))
-              if len(d)>3000: save('logo.jpg', d)
-          except Exception as e: print('logo graph failed', e)
+          UAS=['facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)','Twitterbot/1.0','Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)','Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15']
+          def get(url, ua):
+              req=urllib.request.Request(url, headers={'User-Agent':ua,'Accept-Language':'en-US'})
+              with urllib.request.urlopen(req, timeout=30) as r: return r.read(), r.headers.get_content_type()
           ids=['1161053510150075','1159710786951014','1159710040284422','1159347603653999','1158735940382832','1158105340445892','1157592373830522','1157169747206118']
           for i,pid in enumerate(ids,1):
-              ok=False
-              for url in [f'https://www.facebook.com/photo/?fbid={pid}', f'https://m.facebook.com/photo.php?fbid={pid}']:
-                  try:
-                      d,t=get(url); s=d.decode('utf-8','ignore')
-                      m=re.search(r'property="og:image" content="([^"]+)"', s) or re.search(r'"og:image"[^>]*content="([^"]+)"', s)
-                      print(i, url, t, len(d), bool(m))
-                      if m:
-                          img=html.unescape(m.group(1))
-                          d2,t2=get(img); print(' img', t2, len(d2))
-                          if len(d2)>5000: save(f'cake{i}.jpg', d2); ok=True; break
-                  except Exception as e: print(i,'failed',e)
-              if not ok:
-                  try:
-                      d,t=get(f'https://graph.facebook.com/{pid}/picture?width=1080')
-                      print(i,'graph',t,len(d))
-                      if len(d)>5000: save(f'cake{i}.jpg', d)
-                  except Exception as e: print(i,'graph failed',e)
+              done=False
+              urls=[f'https://www.facebook.com/photo/?fbid={pid}',f'https://mbasic.facebook.com/photo.php?fbid={pid}',f'https://lookaside.facebook.com/seo/google_widget/crawler/?media_id={pid}',f'https://graph.facebook.com/v21.0/{pid}/picture?width=1080']
+              for url in urls:
+                  for ua in UAS:
+                      if done: break
+                      try:
+                          d,t=get(url,ua); print(i,url[:60],ua[:22],t,len(d))
+                          if t and t.startswith('image') and len(d)>8000:
+                              open(f'images/cake{i}.jpg','wb').write(d); done=True; break
+                          s=html.unescape(d.decode('utf-8','ignore').replace('\\/','/'))
+                          cands=re.findall(r'https://[^"\' ]*?(?:scontent|fbcdn)[^"\' ]*?\.jpg[^"\' ]*', s)
+                          og=re.search(r'og:image" content="([^"]+)"', s)
+                          if og: cands.insert(0, og.group(1))
+                          print(' cands', len(cands))
+                          for c in cands[:6]:
+                              try:
+                                  d2,t2=get(c,ua); print('  img',t2,len(d2))
+                                  if t2 and t2.startswith('image') and len(d2)>15000:
+                                      open(f'images/cake{i}.jpg','wb').write(d2); done=True; break
+                              except Exception as e: print('  imgfail',e)
+                      except Exception as e: print(i,'fail',str(e)[:120])
+                  if done: break
+              print(i,'DONE' if done else 'MISSING')
           PY
           ls -la images; file images/* || true
       - name: Commit images
@@ -53,5 +51,5 @@ jobs:
           git config user.name github-actions
           git config user.email actions@github.com
           git add images
-          git diff --cached --quiet || git commit -m 'Add Aiza page logo and cake photos'
+          git diff --cached --quiet || git commit -m 'Add cake photos from page'
           git push
