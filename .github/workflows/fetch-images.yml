@@ -10,46 +10,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download cake photos
+      - name: Download cake photos from page CDN links
         run: |
-          python3 - <<'PY'
-          import re, html, os, urllib.request
-          os.makedirs('images', exist_ok=True)
-          UAS=['facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)','Twitterbot/1.0','Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)','Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15']
-          def get(url, ua):
-              req=urllib.request.Request(url, headers={'User-Agent':ua,'Accept-Language':'en-US'})
-              with urllib.request.urlopen(req, timeout=30) as r: return r.read(), r.headers.get_content_type()
-          ids=['1161053510150075','1159710786951014','1159710040284422','1159347603653999','1158735940382832','1158105340445892','1157592373830522','1157169747206118']
-          for i,pid in enumerate(ids,1):
-              done=False
-              urls=[f'https://www.facebook.com/photo/?fbid={pid}',f'https://mbasic.facebook.com/photo.php?fbid={pid}',f'https://lookaside.facebook.com/seo/google_widget/crawler/?media_id={pid}',f'https://graph.facebook.com/v21.0/{pid}/picture?width=1080']
-              for url in urls:
-                  for ua in UAS:
-                      if done: break
-                      try:
-                          d,t=get(url,ua); print(i,url[:60],ua[:22],t,len(d))
-                          if t and t.startswith('image') and len(d)>8000:
-                              open(f'images/cake{i}.jpg','wb').write(d); done=True; break
-                          s=html.unescape(d.decode('utf-8','ignore').replace('\\/','/'))
-                          cands=re.findall(r'https://[^"\' ]*?(?:scontent|fbcdn)[^"\' ]*?\.jpg[^"\' ]*', s)
-                          og=re.search(r'og:image" content="([^"]+)"', s)
-                          if og: cands.insert(0, og.group(1))
-                          print(' cands', len(cands))
-                          for c in cands[:6]:
-                              try:
-                                  d2,t2=get(c,ua); print('  img',t2,len(d2))
-                                  if t2 and t2.startswith('image') and len(d2)>15000:
-                                      open(f'images/cake{i}.jpg','wb').write(d2); done=True; break
-                              except Exception as e: print('  imgfail',e)
-                      except Exception as e: print(i,'fail',str(e)[:120])
-                  if done: break
-              print(i,'DONE' if done else 'MISSING')
-          PY
-          ls -la images; file images/* || true
+          mkdir -p images
+          curl -fL -o images/cake1.jpg "https://scontent-del3-2.xx.fbcdn.net/v/t39.30808-6/937654624_1161053513483408_3501628229325002278_n.jpg?stp=dst-jpg_tt6&cstp=mx1320x1182&ctp=s1320x1182&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeHO_XcDOJFDgpvBQZ9aRGB-q2YzG8Jx_0urZjMbwnH_S01JADWF35_d9SK5bbbU1VX1rhV7_B6cVkLWh5LSboL-&_nc_ohc=aP9WI54RGYsQ7kNvwHktFw-&_nc_oc=AdoDFZgiERXraCgGkY_IBLkIMk-yNkyAzzfMUX4Ia0DFr9MDyQOO3npcTzJ2vRrUhqY&_nc_zt=23&_nc_ht=scontent-del3-2.xx&_nc_gid=9NGQ7-6h2BEFyt13vsXPuQ&_nc_ss=7b3a8&oh=00_AQXh_PO5pGNleYrcinIpWdV-PTRba3NYw85Dz_lzqNqrDQ&oe=6B29B7B4"
+          curl -fL -o images/cake2.jpg "https://scontent-del2-3.xx.fbcdn.net/v/t39.30808-6/936335897_1159710790284347_7143010772067804317_n.jpg?stp=dst-jpg_tt6&cstp=mx863x1152&ctp=s863x1152&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeG2EabxZR3gghhZYajsTNLGfBxNckvnrrp8HE1yS-euujFLiddzHhglWy6f3hRXIf0OMq4B8mNLvPnEYT2uDBUV&_nc_ohc=V4YihEtnIZoQ7kNvwEcm0eJ&_nc_oc=Adpw-6Ltzdtx1n8gfFFrZdhF4RjYOLOdoe_cUNMZRgeuyK19UAn3gupfH7QbbKYYukM&_nc_zt=23&_nc_ht=scontent-del2-3.xx&_nc_gid=zcQGvNkEgsW0gvgH-nWwew&_nc_ss=7b3a8&oh=00_AQUaFO_IwucdXd03Gt2tYwd4urESrBATPX7dDt-jMQeV7w&oe=6B29989B"
+          curl -fL -o images/cake3.jpg "https://scontent-del2-3.xx.fbcdn.net/v/t39.30808-6/938125214_1159710043617755_7144023264895890631_n.jpg?stp=dst-jpg_tt6&cstp=mx863x1152&ctp=s863x1152&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeEHtDVm6ldP3QXbT135XixDtCyBHPhgLbO0LIEc-GAts2SjpozxWYHX0C1Kz7veCv_VXQvOCbSPLwtRr-_kiFuK&_nc_ohc=KYmGdYGWkbYQ7kNvwGxsd9W&_nc_oc=AdrHQYlGuKS6xbbYWL1TySMCM06QTGrUZwJTxPh6w9DqUhZxSssPhrOCq_Re5l67aH4&_nc_zt=23&_nc_ht=scontent-del2-3.xx&_nc_gid=iFkTUNbhNdzumCTsMslgiA&_nc_ss=7b3a8&oh=00_AQW5GGDgkUKcf1tJdWnACRITmMMOsjucUpXhDvNWtVNlRQ&oe=6B299C4D"
+          curl -fL -o images/cake4.jpg "https://scontent-del3-2.xx.fbcdn.net/v/t39.30808-6/938530543_1158402813748478_2748707582685584867_n.jpg?stp=dst-jpg_tt6&cstp=mx1152x863&ctp=s1152x863&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeGFl6tIeSPuREgMvyu7YWBqN9Agnak6ZaY30CCdqTplpp5NeLE5YCfjStYDernAenN8MTzxOJ2U8AbEqxieh-gU&_nc_ohc=nGnn8AePh5UQ7kNvwGIHGN_&_nc_oc=Adrqq0XPAVRV9TBqV4KcqRR23A4I6y7o-11iyGhqyozPGWIKmj91ZLh8BWJuap99u00&_nc_zt=23&_nc_ht=scontent-del3-2.xx&_nc_gid=15aGWcBik2pHzM7VzX632g&_nc_ss=7b3a8&oh=00_AQVSN3yoLunHm4sbKsgG-bCv_WlZBRsoL2FC8DG8AITZIw&oe=6B29A098"
+          curl -fL -o images/cake5.jpg "https://scontent-del2-1.xx.fbcdn.net/v/t39.30808-6/937603089_1158401280415298_2628857967147451185_n.jpg?stp=dst-jpg_tt6&cstp=mx1024x1024&ctp=s1024x1024&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeFlhO94r7kb9jK-_j2ovo9Etz5xMhYrytS3PnEyFivK1COqe_-jFUpI_9yxdGZXS8y7evHil5dZ3jrXRx2MtcmF&_nc_ohc=k0Q1LxVa_DoQ7kNvwG86U1s&_nc_oc=Adq6eqBEB9S7JWQXtgPE76hZJ5gKlZi5bczsIZ2hAkNQDOz8cF5pw_ooZZlaGkx1HUw&_nc_zt=23&_nc_ht=scontent-del2-1.xx&_nc_gid=PHLK8rrhsFD5FFax0rRXgw&_nc_ss=7b3a8&oh=00_AQUxufHTgmqkHEm4mf7t6OPnesZwUJPThDaugqJfx9jPqg&oe=6B29B85F"
+          curl -fL -o images/cake6.jpg "https://scontent-del2-2.xx.fbcdn.net/v/t39.30808-6/935936811_1158400477082045_472369511978666984_n.jpg?stp=dst-jpg_tt6&cstp=mx1024x1024&ctp=s1024x1024&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeGwY_hTKVKPLDUS3AgHLEBzxAXSyMnuwinEBdLIye7CKWIiHaLxgE9-OFVRbNSRaapiS_Yx3c32jCG5OZ60xaKX&_nc_ohc=yQQta8lzInoQ7kNvwHmBdcT&_nc_oc=Ado_x1wh6xnXBH3tYxyCE2IOD9S0w7FMcaJYyyxwj4Bn2dV7807ttUUSc77k03VDlWU&_nc_zt=23&_nc_ht=scontent-del2-2.xx&_nc_gid=396nK8pPvzjruhpT-376-w&_nc_ss=7b3a8&oh=00_AQXFXuXoVzSmOBvs_OJaHaq6V_Cif2xSWwV8xJXbdpJiXQ&oe=6B29921C"
+          ls -la images; file images/*
       - name: Commit images
         run: |
           git config user.name github-actions
           git config user.email actions@github.com
           git add images
-          git diff --cached --quiet || git commit -m 'Add cake photos from page'
+          git diff --cached --quiet || git commit -m 'Add real cake photos from Aiza page'
           git push
